@@ -137,6 +137,54 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(campaign.policyState, .bypassed)
     }
 
+    func testCampaignDecodingWithoutDispatchStrategy() throws {
+        // The API may omit `dispatchStrategy`; decoding must not throw and the
+        // field should decode to nil rather than failing with keyNotFound.
+        let json = """
+        {
+            "_id": "c2",
+            "name": "Legacy",
+            "type": "one-shot",
+            "status": "draft",
+            "audienceId": "a1",
+            "messageId": "m1",
+            "channelIds": ["ch1"],
+            "policyState": "bypassed",
+            "totalSent": 0,
+            "totalFailed": 0,
+            "createdAt": "2024-01-01",
+            "updatedAt": "2024-01-01"
+        }
+        """.data(using: .utf8)!
+
+        let campaign = try JSONDecoder().decode(Campaign.self, from: json)
+        XCTAssertNil(campaign.dispatchStrategy)
+    }
+
+    func testCampaignDecodingWithDispatchStrategy() throws {
+        // When present, `dispatchStrategy` still decodes to its case value.
+        let json = """
+        {
+            "_id": "c3",
+            "name": "Goal",
+            "type": "one-shot",
+            "status": "draft",
+            "audienceId": "a1",
+            "messageId": "m1",
+            "channelIds": ["ch1"],
+            "policyState": "bypassed",
+            "dispatchStrategy": "goal_directed",
+            "totalSent": 0,
+            "totalFailed": 0,
+            "createdAt": "2024-01-01",
+            "updatedAt": "2024-01-01"
+        }
+        """.data(using: .utf8)!
+
+        let campaign = try JSONDecoder().decode(Campaign.self, from: json)
+        XCTAssertEqual(campaign.dispatchStrategy, .goalDirected)
+    }
+
     func testAudienceDecoding() throws {
         let json = """
         {

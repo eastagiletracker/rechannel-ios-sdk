@@ -1096,7 +1096,7 @@ public struct Campaign: Codable {
     public let messageId: String
     public let channelIds: [String]
     public let policyState: PolicyState
-    public let dispatchStrategy: DispatchStrategy
+    public let dispatchStrategy: DispatchStrategy?
     public let goal: CampaignGoal?
     public let scheduledAt: String?
     public let cronExpression: String?
